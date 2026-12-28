@@ -6,6 +6,11 @@ Risponde da solo a chi commenta una parola chiave sotto i tuoi post Instagram: m
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/morph-universe/morph-instagram-automation)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/pannello-scuro.png">
+  <img src="assets/pannello-chiaro.png" alt="Il pannello: un post con la risposta accesa, i messaggi inviati, i link consegnati e i commenti">
+</picture>
+
 ## Installazione
 
 1. Crea un account gratuito su [GitHub](https://github.com/signup) e uno su [Cloudflare](https://dash.cloudflare.com/sign-up).
@@ -21,9 +26,11 @@ Le chiavi si inseriscono solo nel pannello, che le salva cifrate. Non scriverle 
 
 | Pagina | A cosa serve |
 | --- | --- |
-| Collegamento | Dati dell'account, valori da portare su Meta, stato del sistema |
+| Collegamento | Stato del sistema, dati dell'account, valori da portare su Meta |
 | Materiali | Parola chiave, titolo, PDF o link da mandare |
 | Post | Stato di ogni post, messaggi inviati, link consegnati, commenti |
+
+Si usa da computer e da telefono, in chiaro e in scuro: segue il tema del dispositivo. Dal telefono puoi aggiungerlo alla schermata Home.
 
 ## Limiti
 
@@ -53,6 +60,8 @@ npm test
 ```
 
 I test girano in locale con un finto server di Meta. Per usare il pannello in locale copia `.dev.vars.example` in `.dev.vars`, cambia la password e lancia `npm run dev`.
+
+I caratteri del pannello, in `public/caratteri`, sono Hanken Grotesk e Bricolage Grotesque, con licenza SIL Open Font.
 
 ## Vuoi un sistema fatto su misura?
 

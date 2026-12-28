@@ -8,6 +8,7 @@ Regole
 * Restituiscimi il file index.js completo da scaricare, senza parti da completare: lo incollo al posto di quello vecchio.
 * Non usare librerie né import e non cambiare i nomi DB, KV e PANEL_PASSWORD.
 * Nel database ci sono già i miei dati: non cancellare e non rinominare tabelle o colonne. Se ne serve una nuova, falla aggiungere dal programma solo quando manca.
+* Nel pannello riusa colori e componenti che ci sono già. Deve leggersi in chiaro, in scuro e da telefono.
 * Non chiedermi token, app secret o password: li inserisco io nel pannello.
 * Il piano gratuito di Cloudflare concede 10 ms di CPU per esecuzione: non aggiungere chiamate al database che si possono evitare.
 

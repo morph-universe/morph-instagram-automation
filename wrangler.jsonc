@@ -8,5 +8,7 @@
   // Gli ID qui sotto sono segnaposto: il pulsante «Deploy to Cloudflare» crea database e archivio e li sostituisce.
   "d1_databases": [{ "binding": "DB", "database_name": "morph-instagram-automation", "database_id": "00000000-0000-0000-0000-000000000000" }],
   "kv_namespaces": [{ "binding": "KV", "id": "00000000000000000000000000000000" }],
+  // Caratteri e icona del pannello.
+  "assets": { "directory": "./public" },
   "observability": { "enabled": true }
 }
