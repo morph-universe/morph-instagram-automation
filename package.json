@@ -1,0 +1,21 @@
+{
+  "name": "morph-instagram-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Risponde ai commenti Instagram con un messaggio privato e manda il materiale.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev --test-scheduled",
+    "test": "node --no-warnings test/test.mjs"
+  },
+  "cloudflare": {
+    "bindings": {
+      "PANEL_PASSWORD": { "description": "Inventa una password di **almeno 16 caratteri** e salvala: serve per entrare nel pannello." },
+      "DB": { "description": "Il database con commenti, materiali e impostazioni. Lascia il nome proposto." },
+      "KV": { "description": "Lo spazio per i PDF. Lascia il nome proposto." }
+    }
+  },
+  "devDependencies": { "wrangler": "^4.177.0" }
+}

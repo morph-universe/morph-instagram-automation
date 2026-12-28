@@ -1,0 +1,67 @@
+Scrivi un programma personale che risponde ai commenti del mio profilo Instagram, come fa ManyChat. Chi commenta la parola chiave riceve un messaggio privato con un pulsante; quando lo preme, se mi segue, riceve il materiale. Non sono un tecnico: non uso il terminale e pubblicherò il programma a mano: lo incollo su GitHub al posto del file src/index.js e Cloudflare lo mette online da solo. Parlami in italiano semplice.
+
+Regole di lavoro
+* Prima di tutto chiedimi in un solo messaggio: nome mio o dell'azienda, email da mostrare nella pagina privacy, nome utente Instagram. Poi non farmi altre domande: le scelte tecniche sono tue.
+* Consegnami un solo file da scaricare, risponditore.txt, con tutto il codice completo. Non scrivere il codice in chat e non lasciare parti da completare.
+* Uso il piano gratuito di Claude, quindi ho pochi messaggi: scrivi codice compatto, niente spiegazioni lunghe, niente funzioni in più. Se ti interrompi e scrivo "continua", riprendi dallo stesso punto.
+* Token, app secret e password non devono mai comparire in chat, nei log o nel codice. Non chiedermi di incollarli qui: li inserisco io nel pannello.
+
+Com'è fatto
+* Un solo Cloudflare Worker in JavaScript, formato modulo (export default con fetch e scheduled), senza import e senza librerie. Contiene pannello, API, webhook e un controllo automatico che Cloudflare avvia ogni 5 minuti.
+* Da Cloudflare riceve solo questi tre collegamenti, che ho già: env.DB (database D1), env.KV (KV, per i PDF), env.PANEL_PASSWORD (segreto, almeno 16 caratteri). È già attivo anche il controllo ogni 5 minuti (Settings, "Trigger events", "Cron triggers").
+* Se uno dei tre manca, la pagina iniziale dice quale e dove aggiungerlo, nella scheda Settings del Worker (DB e KV in "Bindings", "Add binding"; password in "Runtime variables and secrets", "Add variable", casella "Secret"), senza andare in errore. Se la password c'è ma ha meno di 16 caratteri, dice questo e non che manca. Aggiunge sempre "Se l'hai appena fatto, aspetta un minuto e ricarica".
+* Le tabelle le crea il programma da solo, con CREATE TABLE IF NOT EXISTS. I loro nomi iniziano tutti con mio_, perché nel database ci sono già le tabelle di un altro programma: non toccarle.
+* La chiave di cifratura (AES-GCM) e la firma dei cookie si ricavano da PANEL_PASSWORD. Se la password cambia, il pannello chiede di incollare di nuovo token e app secret. Il token di verifica è casuale e resta nel database.
+* Il pannello è una pagina HTML con JavaScript semplice, senza framework, dentro una stringa String.raw: nel suo JavaScript non usare backtick. Deve essere comodo dal telefono e curato: testo grande, pulsanti a colore pieno, una frase di aiuto sotto ogni campo. Testi di commenti e didascalie si inseriscono con textContent, mai come HTML.
+* Il piano gratuito dà 10 ms di CPU e 50 chiamate esterne per esecuzione, più 1.000 query al database. Rispondi al massimo a 15 commenti per volta, gli altri al giro dopo, e rileggi i commenti solo dei post attivi in cui comments_count è cambiato.
+* Ogni chiamata al database consuma CPU, e un DB.batch vale una chiamata sola: tienile al minimo. Un controllo automatico senza novità ne fa al massimo 7, compreso l'avvio; ogni risposta a un commento ne aggiunge al massimo 3. Per riuscirci: crea le tabelle con un solo batch, leggi tutte le impostazioni con una query, salva i 50 post con una query sola (json_each), prenota il commento con UPDATE ... RETURNING, cancella i dati vecchi una volta al giorno e riesamina le didascalie solo quando cambiano i post o i materiali.
+
+Fatti sull'API di Meta
+Sono provati dal vivo a dicembre 2026 con un'app nuova. Se la documentazione dice altro, segui questi.
+* L'app usa il "Login unificato": indirizzo https://graph.facebook.com/v27.0, token dell'utente di sistema nell'header Authorization: Bearer. Non usare graph.instagram.com. La Pagina Facebook non serve. IG_ID è l'ID dell'account Instagram.
+* Verifica del webhook: GET con hub.mode, hub.verify_token e hub.challenge; rispondi con hub.challenge in testo semplice, oppure 403.
+* Notifiche: POST firmati con X-Hub-Signature-256, cioè "sha256=" più l'HMAC del corpo grezzo calcolato con l'app secret. Firma sbagliata: 403. Altrimenti rispondi subito 200 e lavora dopo, con waitUntil.
+* Commento nuovo: entry[].changes[] con field "comments". L'ID del commento sta in value.id, a volte in value.comment_id: leggi tutti e due. Ci sono anche value.text, value.from.id, value.from.username e value.media.id. Ignora i commenti scritti da IG_ID.
+* Pulsante premuto: entry[].messaging[] con message.quick_reply.payload, message.mid e sender.id. Ignora i messaggi con is_echo. La stessa notifica può arrivare due volte: riconoscila da message.mid.
+* Messaggio privato a chi commenta: POST /{IG_ID}/messages con {"recipient":{"comment_id":"..."},"message":{"text":"...","quick_replies":[{"content_type":"text","title":"Mandami il link","payload":"LINK:<id commento>"}]}}. Uno solo per commento, entro 7 giorni.
+* Messaggio dopo il pulsante: POST /{IG_ID}/messages con recipient.id e messaging_type "RESPONSE", entro 24 ore.
+* Mi segue? GET /{id utente}?fields=is_user_follow_business. Si può leggere solo dopo che ha premuto il pulsante.
+* Risposta pubblica: POST /{id commento}/replies con {"message":"..."}.
+* Contenuti: GET /{IG_ID}/media?fields=id,caption,media_product_type,permalink,thumbnail_url,media_url,comments_count,timestamp&limit=50.
+* Commenti: GET /{id contenuto}/comments?fields=id,text,username,from,timestamp&limit=50, dal più recente, pagine con paging.cursors.after.
+* Controllo del token: GET /{IG_ID}?fields=username e GET /me/permissions.
+* Iscrizione dell'account: POST /{IG_ID}/subscribed_apps con subscribed_fields=comments,messages. L'indirizzo del webhook invece si può inserire solo a mano, dalla dashboard di Meta.
+* A volte Meta non manda la notifica di un commento: per questo ogni 5 minuti il programma rilegge i commenti e recupera quelli persi.
+
+Come risponde
+* Riconosce la parola senza badare a maiuscole e accenti. Dalle 5 lettere in su accetta una lettera sbagliata, in più o in meno.
+* Il testo del primo messaggio, se non ne scrivo uno io, nomina il titolo del materiale e invita a premere il pulsante.
+* Prima manda il messaggio privato, poi la risposta pubblica, scelta a caso fra 3 testi simili a "Ti ho scritto in privato".
+* Quando viene premuto il pulsante: se la persona mi segue manda titolo e link; se non mi segue manda "Per riceverlo seguimi, poi premi di nuovo il pulsante" con lo stesso pulsante.
+* Nessun doppione: ogni commento si registra una volta sola, e prima di scrivere lo si prenota nel database, così webhook e controllo automatico non rispondono tutti e due.
+* Se un invio fallisce salva l'errore di Meta e riprova dopo 5 minuti, poi ogni volta il doppio, fino a 7 giorni dal commento (24 ore dal clic per i messaggi dopo il pulsante).
+* I post già usciti alla prima lettura del profilo rispondono solo ai commenti scritti da quel momento in poi. Quelli usciti dopo, appena hanno un materiale, rispondono anche ai commenti degli ultimi 7 giorni.
+
+Pannello
+Si entra con PANEL_PASSWORD, anche premendo Invio. Sessione in un cookie firmato, HttpOnly, Secure e SameSite=Strict. Tre pagine:
+* Collegamento. Mostra, con il pulsante "Copia", i valori da portare su Meta: indirizzo del webhook, token di verifica, indirizzo privacy. Ha i campi ID account, token e app secret, salvati cifrati e mai più mostrati. "Salva e controlla" prova il token, legge il nome utente, controlla i permessi instagram_basic, instagram_manage_comments e instagram_manage_messages, iscrive l'account, legge subito i post e mostra una riga verde o rossa per ogni controllo, con scritto cosa fare. Altre tre righe dicono se Meta ha verificato il webhook, quando è arrivata l'ultima notifica con firma valida o sbagliata e quando è partito l'ultimo controllo automatico: se non parte da 20 minuti, la riga è rossa e dice di aggiungere il Cron Trigger su Cloudflare. Se il controllo automatico non riesce a leggere da Meta, per esempio perché il token non vale più, la pagina lo dice in rosso con l'errore.
+* Materiali. Per ognuno: parola chiave, titolo, PDF fino a 20 MB oppure link, messaggio facoltativo (sostituisce il testo del primo messaggio) e due scelte: "Chiedi di seguirmi prima del link" (accesa; se è spenta il link parte già nel primo messaggio, senza pulsante) e "Usa per il prossimo post che esce". Una parola appartiene a un solo materiale. Pulsanti "Salva materiale", "Modifica" ed "Elimina".
+* Post. Gli ultimi 50 contenuti con copertina, stato e due numeri: messaggi inviati (i commenti a cui è partito il messaggio privato, uno per commento) e link consegnati (i commenti che hanno ricevuto il link, anche quando era già nel primo messaggio). Se la didascalia invita a commentare una parola che esiste ("Commenta GUIDA", "scrivi GUIDA nei commenti") il post diventa "Acceso" da solo. Un materiale segnato "prossimo post" si collega al primo contenuto uscito dopo. Gli altri restano "Da completare" (usciti dopo la prima lettura) o "Spento": scelgo io il materiale da un menu e posso accenderli o spegnerli. Con "Vedi commenti" vedo tutti i commenti del post, anche senza parola chiave, con lo stato e l'eventuale errore; accanto a ognuno il pulsante "Cancella dati" toglie nome, ID utente e testo, senza che il programma risponda di nuovo.
+
+Pagine pubbliche: il PDF di ogni materiale, con un indirizzo non indovinabile, e /privacy, con i miei dati, cosa legge il programma (nome utente, ID, testo del commento, se mi segue), a cosa serve e come chiedere la cancellazione via email. Dopo 90 giorni nome, ID e testo dei commenti si cancellano da soli.
+
+Prove prima di consegnare
+Nel tuo ambiente prova il file con Node, in un solo script breve, con un finto server di Meta e un finto D1 (per esempio con node:sqlite). Non chiamare mai Meta vero. Casi:
+* [ ] firma giusta accettata, firma sbagliata rifiutata;
+* [ ] un commento con la parola fa partire un solo messaggio privato e una sola risposta pubblica, anche se la notifica arriva due volte e il controllo automatico lo rilegge;
+* [ ] commento senza parola, commento mio e commento più vecchio di 7 giorni: nessun messaggio;
+* [ ] pulsante premuto da chi non mi segue, poi da chi mi segue;
+* [ ] un invio fallito viene ripetuto più tardi;
+* [ ] un controllo automatico senza novità fa al massimo 7 chiamate al database, compreso l'avvio;
+* [ ] un materiale "prossimo post" si collega al primo contenuto nuovo;
+* [ ] senza password non si legge e non si cambia niente dal pannello;
+* [ ] il JavaScript dentro la pagina del pannello non ha errori di sintassi.
+Consegna solo quando passano tutti.
+
+Alla fine
+Chiudi con un messaggio breve: il file da scaricare, cosa hai provato e cosa non hai potuto provare. Ricordami di tornare alla guida, alla pagina "Personalizzalo con Claude".

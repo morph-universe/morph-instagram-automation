@@ -1,0 +1,14 @@
+Ti allego index.js: è il programma che risponde ai commenti del mio Instagram. È un solo Cloudflare Worker, funziona già ed è online. Modificalo così:
+
+[SCRIVI QUI COSA VUOI CAMBIARE]
+
+Regole
+* Cambia solo quello che ho chiesto. Il resto deve funzionare come prima.
+* Se la richiesta si può capire in due modi, fammi una sola domanda prima di scrivere.
+* Restituiscimi il file index.js completo da scaricare, senza parti da completare: lo incollo al posto di quello vecchio.
+* Non usare librerie né import e non cambiare i nomi DB, KV e PANEL_PASSWORD.
+* Nel database ci sono già i miei dati: non cancellare e non rinominare tabelle o colonne. Se ne serve una nuova, falla aggiungere dal programma solo quando manca.
+* Non chiedermi token, app secret o password: li inserisco io nel pannello.
+* Il piano gratuito di Cloudflare concede 10 ms di CPU per esecuzione: non aggiungere chiamate al database che si possono evitare.
+
+Prima di darmelo controlla che il file non abbia errori di sintassi, anche nel JavaScript dentro la pagina del pannello. Alla fine dimmi in poche righe cosa hai cambiato, cosa hai provato e cosa devo provare io.

@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "morph-instagram-automation",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // Ogni 5 minuti rilegge i commenti e recupera quelli che Meta non ha notificato.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // Gli ID qui sotto sono segnaposto: il pulsante «Deploy to Cloudflare» crea database e archivio e li sostituisce.
+  "d1_databases": [{ "binding": "DB", "database_name": "morph-instagram-automation", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "kv_namespaces": [{ "binding": "KV", "id": "00000000000000000000000000000000" }],
+  "observability": { "enabled": true }
+}
