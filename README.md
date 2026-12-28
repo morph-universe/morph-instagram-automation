@@ -10,7 +10,7 @@ Risponde da solo a chi commenta una parola chiave sotto i tuoi post Instagram: m
 
 1. Crea un account gratuito su [GitHub](https://github.com/signup) e uno su [Cloudflare](https://dash.cloudflare.com/sign-up).
 2. Premi il pulsante qui sopra. Cloudflare copia questo progetto nel tuo GitHub, crea il database e lo spazio per i PDF e mette online il programma.
-3. In `PANEL_PASSWORD` scrivi una password inventata da te, di almeno 16 caratteri, e salvala.
+3. In `PANEL_PASSWORD` scrivi una password inventata da te, di almeno 16 caratteri, e salvala. Se il campo contiene già dei puntini, cancellali.
 4. Apri l'indirizzo del programma ed entra con la password.
 5. Nella pagina **Collegamento** scrivi nome ed email, poi incolla ID account, token e app secret presi da Meta. Porta su Meta i tre valori che il pannello ti mostra.
 
