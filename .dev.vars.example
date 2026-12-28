@@ -1,1 +1,2 @@
-PANEL_PASSWORD=cambiami # almeno 16 caratteri: con una password più corta il programma non parte
+# Password del pannello: almeno 16 caratteri, altrimenti il programma non parte.
+PANEL_PASSWORD=
