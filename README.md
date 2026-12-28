@@ -9,10 +9,11 @@ Risponde da solo a chi commenta una parola chiave sotto i tuoi post Instagram: m
 ## Installazione
 
 1. Crea un account gratuito su [GitHub](https://github.com/signup) e uno su [Cloudflare](https://dash.cloudflare.com/sign-up).
-2. Premi il pulsante qui sopra. Cloudflare copia questo progetto nel tuo GitHub, crea il database e lo spazio per i PDF e mette online il programma.
-3. In `PANEL_PASSWORD` scrivi una password inventata da te, di almeno 16 caratteri, e salvala. Se il campo contiene già dei puntini, cancellali.
-4. Apri l'indirizzo del programma ed entra con la password.
-5. Nella pagina **Collegamento** scrivi nome ed email, poi incolla ID account, token e app secret presi da Meta. Porta su Meta i tre valori che il pannello ti mostra.
+2. Premi il pulsante qui sopra e poi **New GitHub connection**. Se GitHub chiede quali repository usare, con un account nuovo scegli **All repositories**, altrimenti **Only select repositories** e una qualsiasi.
+3. Se compare «Select a repository», non scegliere niente: torna qui e premi di nuovo il pulsante. In **Git account** scegli il tuo nome.
+4. In `PANEL_PASSWORD` scrivi una password inventata da te, di almeno 16 caratteri, e salvala. Il resto lascialo com'è e premi **Deploy**: Cloudflare copia il progetto nel tuo GitHub, crea il database e lo spazio per i PDF e mette online il programma.
+5. Apri l'indirizzo del programma ed entra con la password.
+6. Nella pagina **Collegamento** scrivi nome ed email, poi incolla ID account, token e app secret presi da Meta. Porta su Meta i tre valori che il pannello ti mostra.
 
 Le chiavi si inseriscono solo nel pannello, che le salva cifrate. Non scriverle mai nei file del progetto.
 
