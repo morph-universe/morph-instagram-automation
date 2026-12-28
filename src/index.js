@@ -615,7 +615,7 @@ async function collegamento(id, esiti) {
         const r = await lavora(b, 'Controllo…', () => call('collega', { name: nome.value, email: email.value, ig: ig.value, token: token.value, secret: secret.value }));
         mostra(await collegamento(null, r));
       } catch (x) { errore.textContent = x.message; }
-    } }, gruppo('Chi sei', 'Compare nella pagina privacy, che è pubblica.', campo('Nome tuo o dell\'azienda', nome), campo('Email', email, 'Per chi vuole far cancellare i suoi dati.')),
+    } }, gruppo('Per la pagina privacy', 'Meta la chiede per pubblicare l\'app. La crea il programma, con questi dati: sono pubblici.', campo('Nome tuo o dell\'azienda', nome), campo('Email', email, 'Per chi vuole far cancellare i suoi dati.')),
       gruppo('Le chiavi di Meta', 'Restano nel tuo Cloudflare, cifrate.', campo('ID account Instagram', ig, 'Il numero che trovi su Meta.'), campo('Token', token, 'Il token dell\'utente di sistema. ' + tieni), campo('App secret', secret, 'La chiave segreta dell\'app. ' + tieni)),
       h('div', { className: 'salva' }, errore, s.saved && !s.bad && s.user ? pulsante('Annulla', leggi, 'bordo') : null, b)));
   };
